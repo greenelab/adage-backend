@@ -9,7 +9,16 @@ jobs:
           POSTGRES_USER: circleci
           POSTGRES_PASSWORD: password
     steps:
-      - checkout
+      - run:
+          name: Fetch the public source at the triggering commit
+          command: |
+            git init .
+            git remote add origin https://github.com/greenelab/adage-backend.git
+            git sparse-checkout init --cone
+            git sparse-checkout set adage .circleci
+            git fetch --filter=blob:none --depth=1 origin "$CIRCLE_SHA1"
+            git checkout --detach FETCH_HEAD
+            test "$(git rev-parse HEAD)" = "$CIRCLE_SHA1"
       - run:
           name: Test against disposable PostgreSQL
           command: |
