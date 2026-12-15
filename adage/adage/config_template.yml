@@ -6,17 +6,14 @@ db:
   host: database_hostname
   port: database_port_number
 
-# Django secret key (required for production server).
-# Optional for dev server, default: "django_secret_key"
-key: 'django_secret_key'
-
-# Debug flag (optional, default: True)
-debug: True
-
-# Allowed hosts (optional, default: blank list)
+# Supply ADAGE_SECRET_KEY to the service, or set secret_key in this
+# untracked, restricted file. Never commit a real credential.
+debug: false
 allowed_hosts:
-  - localhost
-  - 127.0.0.1
-
-# Directory that hosts static files (optional, default: "<BASE_DIR>/static"
-static_root: '/home/ubuntu/www/static/'
+  - api-adage.greenelab.com
+# Only for the loopback Gunicorn + Nginx deployment in this repository.
+behind_https_proxy: true
+cors_allowed_origins:
+  - https://adage.greenelab.com
+enable_tribe: false
+static_root: '/home/ubuntu/www/api/static/'

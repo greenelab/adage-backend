@@ -1,47 +1,27 @@
-version: 2
-
+version: 2.1
 jobs:
   tests:
     docker:
-      # Primary docker container where the tests will be run
-      - image: circleci/python:3.8.5
-
-      # Secondary docker container for database service
-      - image: postgres:12.4
+      - image: cimg/python:3.12
+      - image: postgres:16
         environment:
+          POSTGRES_DB: circleci_db
           POSTGRES_USER: circleci
           POSTGRES_PASSWORD: password
-
-    working_directory: ~/adage-backend
-
     steps:
       - checkout
       - run:
-          name: Set up Postgres
+          name: Test against disposable PostgreSQL
           command: |
-            sudo apt-get update --quiet
-            sudo apt-get upgrade --yes --quiet
-            sudo apt-get install postgresql-client --yes
-            createdb --host=localhost --username=circleci circleci_db
             cp .circleci/ci_django.yml adage/adage/config.yml
-      - run:
-          name: Set up venv
-          command: |
-            mkdir -p ~/.venv
-            python3 -m venv ~/.venv/adage
-      - run:
-          name: Backend tests
-          working_directory: ~/adage-backend/adage
-          command: |
-            source ~/.venv/adage/bin/activate
-            pip install pip --upgrade
+            cd adage
+            python -m venv ../venv
+            source ../venv/bin/activate
             pip install -r requirements.txt
-            python3 manage.py makemigrations
-            python3 manage.py migrate
-            python3 manage.py test
-
+            pip check
+            python manage.py makemigrations --check --dry-run
+            python manage.py test
 workflows:
-  version: 2
   test:
     jobs:
       - tests
