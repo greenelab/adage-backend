@@ -117,3 +117,10 @@ class GeneSearchAPITests(APITestCase):
         json_response = json.loads(response.content)
         num_in_response = len(json_response['results'])
         self.assertEqual(num_in_response, num_genes)
+
+    def test_batch_requires_explicit_valid_gene_ids(self):
+        for data in ({}, [], {"pk__in": "a"}, {"pk__in": "0"}, {"pk__in": [1]},
+                     {"pk__in": "1," * 10000 + "1"}):
+            with self.subTest(kind=type(data).__name__):
+                self.assertEqual(self.client.post(self.api_base, data, format="json").status_code, 400)
+        self.assertEqual(self.client.post(self.api_base, "1", content_type="text/plain").status_code, 415)
