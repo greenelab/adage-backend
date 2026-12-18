@@ -15,5 +15,4 @@ allowed_hosts:
 behind_https_proxy: true
 cors_allowed_origins:
   - https://adage.greenelab.com
-enable_tribe: false
 static_root: '/home/ubuntu/www/api/static/'
