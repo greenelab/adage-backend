@@ -29,7 +29,6 @@ INSTALLED_APPS = [
     'organisms.apps.OrganismsConfig',
     'genes.apps.GenesConfig',
     'analyses.apps.AnalysesConfig',
-    'tribe_client.apps.TribeClientConfig',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -133,28 +132,10 @@ STATIC_ROOT = config.get('static_root', os.path.join(BASE_DIR, 'static'))
 STATIC_URL = '/static/'
 
 
-# The public data API needs no cookies or cross-origin access to Tribe.
+# Limit browser access to the API root and public router resources.
 CORS_ALLOWED_ORIGINS = config.get('cors_allowed_origins', ['https://adage.greenelab.com'])
-CORS_URLS_REGEX = r'^/api/v1/(?!tribe_client(?:/|$))'
+CORS_URLS_REGEX = (
+    r'^/api/v1/(?:$|(?:activity|edge|experiment|gene|model|organism|sample|'
+    r'signature|participationtype|participation)(?:[/.]|$))'
+)
 CORS_ALLOW_METHODS = ('GET', 'POST', 'OPTIONS')
-ENABLE_TRIBE = config.get('enable_tribe') is True
-
-
-# tribe_client config (optional)
-if 'tribe_client' in config:
-    if 'id' in config['tribe_client']:
-        TRIBE_ID = config['tribe_client']['id']
-    if 'secret' in config['tribe_client']:
-        TRIBE_SECRET = config['tribe_client']['secret']
-    if 'redirect_uri' in config['tribe_client']:
-        TRIBE_REDIRECT_URI = config['tribe_client']['redirect_uri']
-    if 'scope' in config['tribe_client']:
-        TRIBE_SCOPE = config['tribe_client']['scope']
-    if 'base_template' in config['tribe_client']:
-        TRIBE_CLIENT_BASE_TEMPLATE = config['tribe_client']['base_template']
-    if 'login_redirect' in config['tribe_client']:
-        TRIBE_LOGIN_REDIRECT = config['tribe_client']['login_redirect']
-    if 'logout_redirect' in config['tribe_client']:
-        TRIBE_LOGOUT_REDIRECT = config['tribe_client']['logout_redirect']
-    if 'public_geneset_folder' in config['tribe_client']:
-        PUBLIC_GENESET_FOLDER = config['tribe_client']['public_geneset_folder']
