@@ -39,8 +39,17 @@ access. Use a separate migration role to create extensions and apply migrations.
 5. To roll back, restore the previous code, virtual environment and matching
    configuration together. Restore the database snapshot if migrations require it.
 
-The optional legacy Tribe integration is disabled even if old credentials
-are present. Keep it off pending a separate review. The current UI uses MyGeneSet.
 The gene POST endpoint accepts JSON with a pk__in string of 1–10,000 comma-separated
 positive IDs. Split larger batches. Other browser clients need an explicit CORS
 origin. Server-to-server API calls do not use browser CORS.
+
+## Gene sets
+
+The ADAGE browser client loads gene sets directly from
+[MyGeneSet](https://mygeneset.info/) by organism taxonomy ID and computes
+enrichment locally. This API does not proxy those requests.
+
+The Tribe integration has been removed. Retire any remaining OAuth credentials
+and remove the obsolete `tribe_client` and `enable_tribe` settings from the
+host configuration. Retire any scheduled `pickle_public_genesets` commands.
+Existing clients using those endpoints need to migrate before rollout.

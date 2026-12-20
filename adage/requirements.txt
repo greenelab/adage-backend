@@ -6,4 +6,3 @@ gunicorn==27.0.1
 Markdown==3.11.4
 psycopg[binary]==3.3.10
 PyYAML==6.0.5
-requests==2.34.2
