@@ -1,5 +1,6 @@
 """adage URL Configuration"""
 
+from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path
 from rest_framework import routers
@@ -36,5 +37,7 @@ router.register(
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/v1/', include(router.urls)),
-    path('api/v1/tribe_client/', include('tribe_client.urls')),
 ]
+
+if settings.ENABLE_TRIBE:
+    urlpatterns.append(path('api/v1/tribe_client/', include('tribe_client.urls')))

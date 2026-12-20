@@ -1,36 +1,40 @@
-import json
 from django.db.models import Case, CharField, FloatField, F, Q, Value, When
 from django.db.models.functions import Cast, Greatest
 from django.contrib.postgres.search import (
     SearchQuery, SearchRank, SearchVector, TrigramSimilarity
 )
 from rest_framework.response import Response
-from rest_framework.viewsets import ModelViewSet
+from rest_framework.exceptions import ValidationError
+from rest_framework.parsers import JSONParser
+from rest_framework.viewsets import ReadOnlyModelViewSet
 from genes.models import Gene
 from genes.serializers import GeneSerializer
 
 
-class GeneViewSet(ModelViewSet):
+class GeneViewSet(ReadOnlyModelViewSet):
     """
     Gene viewset.
     Supported parameters: `organism`, `search`, `autocomplete`.
     """
 
-    http_method_names = ['get', 'post']
+    http_method_names = ['get', 'post', 'head', 'options']
+    parser_classes = [JSONParser]
     serializer_class = GeneSerializer
     filterset_fields = ['organism', ]
 
     def create(self, request):
         """This method takes care of `POST` requests."""
 
-        queryset = Gene.objects.all()
-        json_req = json.loads(request.body)
-
-        # Handle "pk__in" parameter in `POST` request
-        gene_ids = json_req.get('pk__in', None)
-        if gene_ids:
-            gene_ids = [int(x) for x in gene_ids.split(',')]
-            queryset = queryset.filter(pk__in=gene_ids)
+        # This is a read-only batch lookup. Require an explicit, bounded list.
+        data = request.data
+        ids = data.get('pk__in') if isinstance(data, dict) else None
+        parts = ids.split(',') if isinstance(ids, str) else []
+        if not 1 <= len(parts) <= 10000 or any(
+            len(x) > 10 or not x.isascii() or not x.isdecimal()
+            or not 1 <= int(x) <= 2147483647 for x in parts
+        ):
+            raise ValidationError({'pk__in': 'Supply 1 to 10000 comma-separated gene IDs.'})
+        queryset = Gene.objects.filter(pk__in=[int(x) for x in parts])
 
         # Wrap the data to the same structure as the one in `GET` request
         resp_data = {
